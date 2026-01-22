@@ -1,0 +1,30 @@
+[Unit]
+Description=Gunicorn instance to serve Flask application
+After=network.target
+
+[Service]
+# Usuario y grupo específicos para Arch Linux
+User=deploy
+Group=http
+
+# Directorio de trabajo donde está la aplicación
+WorkingDirectory=/home/deploy/miapp
+
+# Variables de entorno
+Environment="PATH=/home/deploy/miapp/venv/bin"
+
+# Comando para ejecutar Gunicorn
+# --workers: Número de procesos worker (recomendado: 2-4 x núcleos CPU)
+# --bind: Socket Unix para comunicación con Nginx
+ExecStart=/home/deploy/miapp/venv/bin/gunicorn \
+          --workers 3 \
+          --bind unix:miapp.sock \
+          --umask 007 \
+          wsgi:app
+
+# Reiniciar el servicio si falla
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
